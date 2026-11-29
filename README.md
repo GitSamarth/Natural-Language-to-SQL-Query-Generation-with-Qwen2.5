@@ -51,6 +51,7 @@ Number of questions answered correctly on the populated benchmark:
 | Subqueries | 20 | 5 | 8 | 10 | 4 |
 
 The smaller model doubled its correct join answers, while its aggregation score halved. For the larger model, grouping accounted for 10 of the 21 net lost answers. The five domains share query patterns, so these scores describe performance on this suite. A broader generalization claim would require testing on independently designed questions and schemas.
+<img width="2026" height="1254" alt="image" src="https://github.com/user-attachments/assets/bd973575-fe13-4502-bbd1-935dd52ad36b" />
 
 ## Training setup
 
