@@ -22,6 +22,21 @@ Each model answered the same questions before and after fine-tuning. **Base** me
 
 For example, a question in the benchmark asks which order IDs have an amount above 50. Both `amount > 50` and `amount >= 50` return the column `id`. A fixture containing an order with amount exactly 50 distinguishes the answers.
 
+### SQL-only format compliance
+
+We checked whether each model returned SQL that could be executed directly. A response passed when its raw output began with `SELECT` or `WITH` and SQLite could execute it as a single query without removing Markdown fences or introductory text.
+
+| Model | Variant | Held-out questions (400) | Populated benchmark (100) |
+|---|---|---:|---:|
+| Qwen2.5-0.5B | Base | 370/400 (92.5%) | 88/100 (88%) |
+| Qwen2.5-0.5B | LoRA | 384/400 (96.0%) | 92/100 (92%) |
+| Qwen2.5-1.5B | Base | 288/400 (72.0%) | 76/100 (76%) |
+| Qwen2.5-1.5B | LoRA | 386/400 (96.5%) | 86/100 (86%) |
+
+The 1.5B model produced directly executable SQL for 98 more held-out questions after fine-tuning, a gain of **24.5 percentage points**. On the populated benchmark, its format score also rose from 76 to 86, even as its correct answers fell from 63 to 42. A query can execute successfully and still return the wrong rows.
+
+Format rates use all 400 held-out attempts. The evaluator counted the five unusable reference cases as format failures, while the output-column metric excluded them.
+
 ### Where performance changed
 
 Number of questions answered correctly on the populated benchmark:
