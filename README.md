@@ -1,4 +1,4 @@
-# English to SQL with Qwen2.5 and LoRA
+# Natural Language-to-SQL Query Generation with Qwen2.5 and LoRA
 
 Given a SQLite schema and a question in English, can a small language model generate SQL that returns the correct answer? I fine-tuned Qwen2.5-0.5B-Instruct and Qwen2.5-1.5B-Instruct on the same 14,250 examples and compared each model with its original instruction-tuned checkpoint.
 
