@@ -8,12 +8,14 @@ LoRA improved output-column matching for both models. On a separate 100-question
 
 Each model answered the same questions before and after fine-tuning. **Base** means the instruction-tuned model with the LoRA adapter disabled.
 
-| Model | Variant | Output-column match | Correct results on populated tables |
-|---|---|---:|---:|
-| Qwen2.5-0.5B | Base | 306/395 (77.47%) | 50/100 |
-| Qwen2.5-0.5B | LoRA | 344/395 (87.09%) | 50/100 |
-| Qwen2.5-1.5B | Base | 312/395 (78.99%) | 63/100 |
-| Qwen2.5-1.5B | LoRA | 348/395 (88.10%) | 42/100 |
+| Model | Variant | SQL-only format (400 held-out) | Column match (395 scorable) | SQL-only format (100 populated) | Correct answers (100 populated) |
+|---|---|---:|---:|---:|---:|
+| Qwen2.5-0.5B | Base | 92.5% | 77.47% | 88% | 50% |
+| Qwen2.5-0.5B | LoRA | 96.0% | 87.09% | 92% | 50% |
+| Qwen2.5-1.5B | Base | **72.0%** | 78.99% | 76% | 63% |
+| Qwen2.5-1.5B | LoRA | **96.5%** | 88.10% | 86% | 42% |
+
+On the 400 held-out questions, LoRA increased the 1.5B model’s directly executable SQL responses from 288 to 386 (+24.5 percentage points). This is the `raw_sql_only_rate` metric in the notebook.
 
 ### What each metric measures
 
@@ -22,20 +24,6 @@ Each model answered the same questions before and after fine-tuning. **Base** me
 
 For example, a question in the benchmark asks which order IDs have an amount above 50. Both `amount > 50` and `amount >= 50` return the column `id`. A fixture containing an order with amount exactly 50 distinguishes the answers.
 
-### SQL-only format compliance
-
-We checked whether each model returned SQL that could be executed directly. A response passed when its raw output began with `SELECT` or `WITH` and SQLite could execute it as a single query without removing Markdown fences or introductory text.
-
-| Model | Variant | Held-out questions (400) | Populated benchmark (100) |
-|---|---|---:|---:|
-| Qwen2.5-0.5B | Base | 370/400 (92.5%) | 88/100 (88%) |
-| Qwen2.5-0.5B | LoRA | 384/400 (96.0%) | 92/100 (92%) |
-| Qwen2.5-1.5B | Base | 288/400 (72.0%) | 76/100 (76%) |
-| Qwen2.5-1.5B | LoRA | 386/400 (96.5%) | 86/100 (86%) |
-
-The 1.5B model produced directly executable SQL for 98 more held-out questions after fine-tuning, a gain of **24.5 percentage points**. On the populated benchmark, its format score also rose from 76 to 86, even as its correct answers fell from 63 to 42. A query can execute successfully and still return the wrong rows.
-
-Format rates use all 400 held-out attempts. The evaluator counted the five unusable reference cases as format failures, while the output-column metric excluded them.
 
 ### Where performance changed
 
